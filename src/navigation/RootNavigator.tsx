@@ -7,14 +7,18 @@ import { SummaryScreen } from '../screens/SummaryScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
 import { AddCardScreen } from '../screens/AddCardScreen';
 import { ManageMemosScreen } from '../screens/ManageMemosScreen';
+import { InboxScreen } from '../screens/InboxScreen';
 
 export type RootStackParamList = {
   Home: undefined;
   Review: undefined;
   Summary: undefined;
   Settings: undefined;
-  AddCard: undefined;
+  AddCard:
+    | { prefill?: { title: string; body: string }; sourceInboxId?: string }
+    | undefined;
   ManageMemos: undefined;
+  Inbox: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -75,6 +79,11 @@ export function RootNavigator() {
           name="ManageMemos"
           component={ManageMemosScreen}
           options={{ title: '確認事項メモを管理' }}
+        />
+        <Stack.Screen
+          name="Inbox"
+          component={InboxScreen}
+          options={{ title: 'メモ帳' }}
         />
       </Stack.Navigator>
     </NavigationContainer>

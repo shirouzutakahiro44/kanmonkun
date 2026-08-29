@@ -1,6 +1,5 @@
 import React, { useCallback, useState } from 'react';
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -14,15 +13,19 @@ import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../navigation/RootNavigator';
 import { addUserCard, getAllCategories } from '../storage/cardStore';
+import { deleteInboxMemo } from '../storage/inboxStore';
+import { showAlert } from '../lib/alert';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'AddCard'>;
 
-export function AddCardScreen({ navigation }: Props) {
+export function AddCardScreen({ navigation, route }: Props) {
+  const prefill = route.params?.prefill;
+  const sourceInboxId = route.params?.sourceInboxId;
   const [categories, setCategories] = useState<string[]>([]);
   const [category, setCategory] = useState('');
   const [newCategory, setNewCategory] = useState('');
-  const [title, setTitle] = useState('');
-  const [body, setBody] = useState('');
+  const [title, setTitle] = useState(prefill?.title ?? '');
+  const [body, setBody] = useState(prefill?.body ?? '');
   const [memo, setMemo] = useState('');
 
   useFocusEffect(
@@ -37,7 +40,7 @@ export function AddCardScreen({ navigation }: Props) {
   const handleSave = async () => {
     const finalCategory = newCategory.trim() || category.trim();
     if (!finalCategory || !title.trim() || !body.trim()) {
-      Alert.alert('入力が足りません', 'カテゴリ・タイトル・解説は必須です。');
+      showAlert('入力が足りません', 'カテゴリ・タイトル・解説は必須です。');
       return;
     }
     await addUserCard({
@@ -46,7 +49,10 @@ export function AddCardScreen({ navigation }: Props) {
       body: body.trim(),
       memo: memo.trim() || undefined,
     });
-    Alert.alert('カードを追加しました', '', [
+    if (sourceInboxId) {
+      await deleteInboxMemo(sourceInboxId);
+    }
+    showAlert('カードを追加しました', '', [
       { text: 'OK', onPress: () => navigation.goBack() },
     ]);
   };

@@ -1,9 +1,10 @@
 import React, { useCallback, useState } from 'react';
-import { Alert, FlatList, Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { FlatList, Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../navigation/RootNavigator';
 import { getPinnedMemos } from '../storage/memoStore';
+import { showAlert } from '../lib/alert';
 import { PinnedMemo } from '../types/memo';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Summary'>;
@@ -25,10 +26,10 @@ export function SummaryScreen({ navigation }: Props) {
       if (canOpen) {
         await Linking.openURL(TARGET_APP_URL);
       } else {
-        Alert.alert('アプリが見つかりません', 'LINEがインストールされていない可能性があります。');
+        showAlert('アプリが見つかりません', 'LINEがインストールされていない可能性があります。');
       }
     } catch {
-      Alert.alert('アプリを開けませんでした', '');
+      showAlert('アプリを開けませんでした', '');
     }
   };
 

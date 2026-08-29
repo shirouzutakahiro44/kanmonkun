@@ -23,6 +23,9 @@ export function HomeScreen({ navigation }: Props) {
       </TouchableOpacity>
 
       <View style={styles.linkRow}>
+        <TouchableOpacity onPress={() => navigation.navigate('Inbox')}>
+          <Text style={styles.link}>メモ帳</Text>
+        </TouchableOpacity>
         <TouchableOpacity onPress={() => navigation.navigate('Settings')}>
           <Text style={styles.link}>設定</Text>
         </TouchableOpacity>
@@ -73,8 +76,10 @@ const styles = StyleSheet.create({
   },
   linkRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'center',
-    gap: 24,
+    columnGap: 24,
+    rowGap: 14,
     marginTop: 32,
   },
   link: {
