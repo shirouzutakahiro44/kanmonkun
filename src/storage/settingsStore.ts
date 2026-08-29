@@ -7,6 +7,9 @@ const SETTINGS_KEY = '@kanmonkun/settings';
 export const DEFAULT_SETTINGS: Settings = {
   cardsPerSession: 3,
   enabledCategories: [...CATEGORIES],
+  reminderEnabled: false,
+  reminderHour: 9,
+  reminderMinute: 0,
 };
 
 export async function getSettings(): Promise<Settings> {
@@ -19,6 +22,9 @@ export async function getSettings(): Promise<Settings> {
       parsed.enabledCategories && parsed.enabledCategories.length > 0
         ? parsed.enabledCategories
         : DEFAULT_SETTINGS.enabledCategories,
+    reminderEnabled: parsed.reminderEnabled ?? DEFAULT_SETTINGS.reminderEnabled,
+    reminderHour: parsed.reminderHour ?? DEFAULT_SETTINGS.reminderHour,
+    reminderMinute: parsed.reminderMinute ?? DEFAULT_SETTINGS.reminderMinute,
   };
 }
 

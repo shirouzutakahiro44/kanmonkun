@@ -22,6 +22,7 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
+    "plugins": ["expo-notifications"],
     "extra": {
       "eas": {
         "projectId": "9bcb56bc-d872-4eac-ab68-4c56030feb5e"

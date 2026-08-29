@@ -8,6 +8,7 @@ import { SettingsScreen } from '../screens/SettingsScreen';
 import { AddCardScreen } from '../screens/AddCardScreen';
 import { ManageMemosScreen } from '../screens/ManageMemosScreen';
 import { InboxScreen } from '../screens/InboxScreen';
+import { navigationRef } from './navigationRef';
 
 export type RootStackParamList = {
   Home: undefined;
@@ -39,7 +40,7 @@ const spaceTheme: Theme = {
 
 export function RootNavigator() {
   return (
-    <NavigationContainer theme={spaceTheme}>
+    <NavigationContainer ref={navigationRef} theme={spaceTheme}>
       <Stack.Navigator
         initialRouteName="Home"
         screenOptions={{

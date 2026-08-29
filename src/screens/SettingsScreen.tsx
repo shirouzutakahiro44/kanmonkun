@@ -1,20 +1,34 @@
 import React, { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../navigation/RootNavigator';
 import { getSettings, saveSettings } from '../storage/settingsStore';
 import { getAllCategories } from '../storage/cardStore';
+import {
+  cancelDailyReminder,
+  requestNotificationPermission,
+  scheduleDailyReminder,
+} from '../lib/notifications';
+import { showAlert } from '../lib/alert';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Settings'>;
 
 const MIN_CARDS = 1;
 const MAX_CARDS = 5;
+const MINUTE_STEP = 5;
+
+function pad2(n: number): string {
+  return n.toString().padStart(2, '0');
+}
 
 export function SettingsScreen({ navigation }: Props) {
   const [cardsPerSession, setCardsPerSession] = useState(3);
   const [categories, setCategories] = useState<string[]>([]);
   const [enabledCategories, setEnabledCategories] = useState<string[]>([]);
+  const [reminderEnabled, setReminderEnabled] = useState(false);
+  const [reminderHour, setReminderHour] = useState(9);
+  const [reminderMinute, setReminderMinute] = useState(0);
   const [loaded, setLoaded] = useState(false);
 
   useFocusEffect(
@@ -34,6 +48,9 @@ export function SettingsScreen({ navigation }: Props) {
         );
         setCategories(allCategories);
         setEnabledCategories([...stillEnabled, ...newlyAdded]);
+        setReminderEnabled(settings.reminderEnabled);
+        setReminderHour(settings.reminderHour);
+        setReminderMinute(settings.reminderMinute);
         setLoaded(true);
       })();
     }, [])
@@ -47,12 +64,36 @@ export function SettingsScreen({ navigation }: Props) {
     );
   };
 
+  const handleToggleReminder = async (value: boolean) => {
+    if (value) {
+      const granted = await requestNotificationPermission();
+      if (!granted) {
+        showAlert(
+          '通知が許可されていません',
+          '端末の設定アプリからかんもんくんの通知を許可してください。'
+        );
+        return;
+      }
+    }
+    setReminderEnabled(value);
+  };
+
   const handleSave = async () => {
     await saveSettings({
       cardsPerSession,
       enabledCategories:
         enabledCategories.length > 0 ? enabledCategories : categories,
+      reminderEnabled,
+      reminderHour,
+      reminderMinute,
     });
+    if (Platform.OS !== 'web') {
+      if (reminderEnabled) {
+        await scheduleDailyReminder(reminderHour, reminderMinute);
+      } else {
+        await cancelDailyReminder();
+      }
+    }
     navigation.goBack();
   };
 
@@ -78,6 +119,54 @@ export function SettingsScreen({ navigation }: Props) {
           <Text style={styles.stepperButtonText}>＋</Text>
         </TouchableOpacity>
       </View>
+
+      {Platform.OS !== 'web' ? (
+        <>
+          <Text style={styles.sectionTitle}>リマインダー通知</Text>
+          <View style={styles.categoryRow}>
+            <Text style={styles.categoryLabel}>毎日通知する</Text>
+            <Switch value={reminderEnabled} onValueChange={handleToggleReminder} />
+          </View>
+
+          {reminderEnabled ? (
+            <View style={styles.timeRow}>
+              <View style={styles.timeStepper}>
+                <TouchableOpacity
+                  style={styles.stepperButton}
+                  onPress={() => setReminderHour((h) => (h + 23) % 24)}
+                >
+                  <Text style={styles.stepperButtonText}>−</Text>
+                </TouchableOpacity>
+                <Text style={styles.timeValue}>{pad2(reminderHour)}</Text>
+                <TouchableOpacity
+                  style={styles.stepperButton}
+                  onPress={() => setReminderHour((h) => (h + 1) % 24)}
+                >
+                  <Text style={styles.stepperButtonText}>＋</Text>
+                </TouchableOpacity>
+              </View>
+              <Text style={styles.timeColon}>:</Text>
+              <View style={styles.timeStepper}>
+                <TouchableOpacity
+                  style={styles.stepperButton}
+                  onPress={() =>
+                    setReminderMinute((m) => (m - MINUTE_STEP + 60) % 60)
+                  }
+                >
+                  <Text style={styles.stepperButtonText}>−</Text>
+                </TouchableOpacity>
+                <Text style={styles.timeValue}>{pad2(reminderMinute)}</Text>
+                <TouchableOpacity
+                  style={styles.stepperButton}
+                  onPress={() => setReminderMinute((m) => (m + MINUTE_STEP) % 60)}
+                >
+                  <Text style={styles.stepperButtonText}>＋</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          ) : null}
+        </>
+      ) : null}
 
       <Text style={styles.sectionTitle}>対象カテゴリ</Text>
       {categories.map((category) => (
@@ -137,6 +226,31 @@ const styles = StyleSheet.create({
     color: '#F5F7FF',
     minWidth: 32,
     textAlign: 'center',
+  },
+  timeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+    marginTop: 12,
+    marginBottom: 8,
+  },
+  timeStepper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  timeValue: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: '#F5F7FF',
+    minWidth: 36,
+    textAlign: 'center',
+  },
+  timeColon: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: '#F5F7FF',
   },
   categoryRow: {
     flexDirection: 'row',
