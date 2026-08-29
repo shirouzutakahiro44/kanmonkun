@@ -10,6 +10,7 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "jp.wewill.kanmonkun",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -20,6 +21,12 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "9bcb56bc-d872-4eac-ab68-4c56030feb5e"
+      }
+    },
+    "owner": "uzuhiro1"
   }
 }

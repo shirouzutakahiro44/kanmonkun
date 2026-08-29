@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   FlatList,
   KeyboardAvoidingView,
@@ -17,18 +17,19 @@ import { InboxMemo } from '../types/inboxMemo';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Inbox'>;
 
-function parseTags(raw: string): string[] {
-  return raw
-    .split(',')
-    .map((t) => t.trim())
-    .filter(Boolean);
-}
+const PLACEHOLDER_COLOR = '#9AA3B8';
 
 export function InboxScreen({ navigation }: Props) {
   const [memos, setMemos] = useState<InboxMemo[]>([]);
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
-  const [tagsText, setTagsText] = useState('');
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [newTagText, setNewTagText] = useState('');
+
+  const existingTags = useMemo(() => {
+    const all = memos.flatMap((m) => m.tags);
+    return Array.from(new Set(all));
+  }, [memos]);
 
   const load = useCallback(() => {
     getInboxMemos().then(setMemos);
@@ -40,16 +41,30 @@ export function InboxScreen({ navigation }: Props) {
     }, [load])
   );
 
+  const toggleTag = (tag: string) => {
+    setSelectedTags((prev) =>
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
+    );
+  };
+
+  const handleAddNewTag = () => {
+    const tag = newTagText.trim();
+    if (!tag || selectedTags.includes(tag)) return;
+    setSelectedTags((prev) => [...prev, tag]);
+    setNewTagText('');
+  };
+
   const handleAdd = async () => {
     if (!title.trim() || !content.trim()) return;
     await addInboxMemo({
       title: title.trim(),
       content: content.trim(),
-      tags: parseTags(tagsText),
+      tags: selectedTags,
     });
     setTitle('');
     setContent('');
-    setTagsText('');
+    setSelectedTags([]);
+    setNewTagText('');
     load();
   };
 
@@ -75,25 +90,72 @@ export function InboxScreen({ navigation }: Props) {
       </Text>
 
       <View style={styles.form}>
+        <Text style={styles.label}>タイトル</Text>
         <TextInput
           style={styles.input}
-          placeholder="タイトル"
+          placeholder="例: 顧客ヒアリングでの気づき"
+          placeholderTextColor={PLACEHOLDER_COLOR}
           value={title}
           onChangeText={setTitle}
         />
+
+        <Text style={styles.label}>内容</Text>
         <TextInput
           style={[styles.input, styles.textArea]}
-          placeholder="内容"
+          placeholder="気づいたことを書き留める"
+          placeholderTextColor={PLACEHOLDER_COLOR}
           value={content}
           onChangeText={setContent}
           multiline
         />
-        <TextInput
-          style={styles.input}
-          placeholder="タグ（カンマ区切り、任意）"
-          value={tagsText}
-          onChangeText={setTagsText}
-        />
+
+        <Text style={styles.label}>タグ（任意）</Text>
+        {existingTags.length > 0 ? (
+          <View style={styles.chipRow}>
+            {existingTags.map((tag) => (
+              <TouchableOpacity
+                key={tag}
+                style={[styles.chip, selectedTags.includes(tag) && styles.chipActive]}
+                onPress={() => toggleTag(tag)}
+              >
+                <Text
+                  style={[styles.chipText, selectedTags.includes(tag) && styles.chipTextActive]}
+                >
+                  {tag}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        ) : null}
+        <View style={styles.newTagRow}>
+          <TextInput
+            style={[styles.input, styles.newTagInput]}
+            placeholder="新しいタグ名"
+            placeholderTextColor={PLACEHOLDER_COLOR}
+            value={newTagText}
+            onChangeText={setNewTagText}
+            onSubmitEditing={handleAddNewTag}
+          />
+          <TouchableOpacity style={styles.newTagButton} onPress={handleAddNewTag}>
+            <Text style={styles.newTagButtonText}>追加</Text>
+          </TouchableOpacity>
+        </View>
+        {selectedTags.filter((t) => !existingTags.includes(t)).length > 0 ? (
+          <View style={styles.chipRow}>
+            {selectedTags
+              .filter((t) => !existingTags.includes(t))
+              .map((tag) => (
+                <TouchableOpacity
+                  key={tag}
+                  style={[styles.chip, styles.chipActive]}
+                  onPress={() => toggleTag(tag)}
+                >
+                  <Text style={styles.chipTextActive}>{tag} ×</Text>
+                </TouchableOpacity>
+              ))}
+          </View>
+        ) : null}
+
         <TouchableOpacity style={styles.addButton} onPress={handleAdd}>
           <Text style={styles.addButtonText}>メモを追加</Text>
         </TouchableOpacity>
@@ -149,6 +211,12 @@ const styles = StyleSheet.create({
   form: {
     marginBottom: 20,
   },
+  label: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#F5F7FF',
+    marginBottom: 8,
+  },
   input: {
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
@@ -164,11 +232,60 @@ const styles = StyleSheet.create({
     minHeight: 80,
     textAlignVertical: 'top',
   },
+  chipRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 8,
+  },
+  chip: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 16,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E1E5EE',
+  },
+  chipActive: {
+    backgroundColor: '#2E5CE6',
+    borderColor: '#2E5CE6',
+  },
+  chipText: {
+    fontSize: 13,
+    color: '#3A4256',
+  },
+  chipTextActive: {
+    color: '#FFFFFF',
+    fontWeight: '700',
+  },
+  newTagRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 8,
+  },
+  newTagInput: {
+    flex: 1,
+    marginBottom: 0,
+  },
+  newTagButton: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E1E5EE',
+    paddingHorizontal: 18,
+    justifyContent: 'center',
+  },
+  newTagButtonText: {
+    color: '#2E5CE6',
+    fontWeight: '700',
+    fontSize: 14,
+  },
   addButton: {
     backgroundColor: '#2E5CE6',
     borderRadius: 12,
     paddingVertical: 14,
     alignItems: 'center',
+    marginTop: 4,
   },
   addButtonText: {
     color: '#FFFFFF',
