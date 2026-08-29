@@ -40,7 +40,7 @@ export function HomeScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F4F6FB',
+    backgroundColor: 'transparent',
     padding: 24,
     justifyContent: 'center',
   },
@@ -51,12 +51,12 @@ const styles = StyleSheet.create({
   logo: {
     fontSize: 32,
     fontWeight: '800',
-    color: '#1A2233',
+    color: '#F5F7FF',
     marginBottom: 12,
   },
   tagline: {
     fontSize: 15,
-    color: '#5A6480',
+    color: '#AEB7E0',
     textAlign: 'center',
     lineHeight: 22,
   },
@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
     marginTop: 32,
   },
   link: {
-    color: '#2E5CE6',
+    color: '#7C93FF',
     fontSize: 14,
     fontWeight: '600',
   },

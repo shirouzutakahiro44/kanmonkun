@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
+import { DarkTheme, NavigationContainer, Theme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { HomeScreen } from '../screens/HomeScreen';
 import { ReviewScreen } from '../screens/ReviewScreen';
@@ -19,10 +19,33 @@ export type RootStackParamList = {
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
+const SPACE_HEADER = '#0A0D22';
+
+const spaceTheme: Theme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    primary: '#7C93FF',
+    background: 'transparent',
+    card: SPACE_HEADER,
+    text: '#F5F7FF',
+    border: 'transparent',
+  },
+};
+
 export function RootNavigator() {
   return (
-    <NavigationContainer>
-      <Stack.Navigator initialRouteName="Home">
+    <NavigationContainer theme={spaceTheme}>
+      <Stack.Navigator
+        initialRouteName="Home"
+        screenOptions={{
+          headerStyle: { backgroundColor: SPACE_HEADER },
+          headerTintColor: '#F5F7FF',
+          headerTitleStyle: { color: '#F5F7FF', fontWeight: '700' },
+          headerShadowVisible: false,
+          contentStyle: { backgroundColor: 'transparent' },
+        }}
+      >
         <Stack.Screen
           name="Home"
           component={HomeScreen}

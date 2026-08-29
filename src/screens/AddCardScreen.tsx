@@ -117,7 +117,7 @@ export function AddCardScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F4F6FB',
+    backgroundColor: 'transparent',
   },
   content: {
     padding: 24,
@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#1A2233',
+    color: '#F5F7FF',
     marginTop: 16,
     marginBottom: 8,
   },

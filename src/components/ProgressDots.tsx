@@ -31,9 +31,9 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   dotActive: {
-    backgroundColor: '#2E5CE6',
+    backgroundColor: '#7C93FF',
   },
   dotInactive: {
-    backgroundColor: '#D8DEEC',
+    backgroundColor: 'rgba(255,255,255,0.25)',
   },
 });

@@ -82,12 +82,12 @@ export function ManageMemosScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F4F6FB',
+    backgroundColor: 'transparent',
     padding: 24,
   },
   description: {
     fontSize: 13,
-    color: '#5A6480',
+    color: '#AEB7E0',
     marginBottom: 16,
     lineHeight: 19,
   },

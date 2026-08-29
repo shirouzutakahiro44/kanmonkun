@@ -58,7 +58,7 @@ export function ReviewScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F4F6FB',
+    backgroundColor: 'transparent',
     padding: 24,
     paddingTop: 32,
   },
@@ -66,12 +66,12 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#F4F6FB',
+    backgroundColor: 'transparent',
     padding: 24,
   },
   emptyText: {
     textAlign: 'center',
-    color: '#5A6480',
+    color: '#AEB7E0',
     fontSize: 15,
     lineHeight: 22,
   },

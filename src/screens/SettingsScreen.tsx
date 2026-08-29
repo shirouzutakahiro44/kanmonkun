@@ -100,7 +100,7 @@ export function SettingsScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F4F6FB',
+    backgroundColor: 'transparent',
   },
   content: {
     padding: 24,
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1A2233',
+    color: '#F5F7FF',
     marginTop: 20,
     marginBottom: 12,
   },
@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
   stepperValue: {
     fontSize: 24,
     fontWeight: '700',
-    color: '#1A2233',
+    color: '#F5F7FF',
     minWidth: 32,
     textAlign: 'center',
   },

@@ -68,18 +68,18 @@ export function SummaryScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F4F6FB',
+    backgroundColor: 'transparent',
     padding: 24,
     paddingTop: 32,
   },
   heading: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#1A2233',
+    color: '#F5F7FF',
     marginBottom: 16,
   },
   emptyText: {
-    color: '#5A6480',
+    color: '#AEB7E0',
     fontSize: 14,
     lineHeight: 22,
     flex: 1,
@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   secondaryButtonText: {
-    color: '#5A6480',
+    color: '#AEB7E0',
     fontSize: 14,
   },
 });
